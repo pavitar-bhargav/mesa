@@ -191,8 +191,8 @@ class Event:
         self._agent_owned, self._fn_name, self._agent_ref = _track_owner(function)
 
         self.unique_id = next(self._ids)
-        self.function_args = function_args if function_args else []
-        self.function_kwargs = function_kwargs if function_kwargs else {}
+        self.function_args = list(function_args) if function_args else []
+        self.function_kwargs = dict(function_kwargs) if function_kwargs else {}
 
         # Set by EventList.add_event, so cancel() can update the list's count.
         self._owner: ReferenceType[EventList] | None = None
@@ -403,8 +403,8 @@ class EventGenerator:
         self._agent_owned, self._fn_name, self._agent_ref = _track_owner(function)
         self.schedule = schedule
         self.priority = priority
-        self.function_args = function_args if function_args else []
-        self.function_kwargs = function_kwargs if function_kwargs else {}
+        self.function_args = list(function_args) if function_args else []
+        self.function_kwargs = dict(function_kwargs) if function_kwargs else {}
 
         self._state: EventGeneratorState = EventGeneratorState.PENDING
         self._current_event: Event | None = None

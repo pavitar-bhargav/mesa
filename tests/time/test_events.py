@@ -107,6 +107,19 @@ class TestEventCreation:
         assert event.function_args == ["1"]
         assert event.function_kwargs == {"x": 2}
 
+    def test_snapshots_args_and_kwargs(self):
+        args = ["1"]
+        kwargs = {"x": 2}
+        event = Event(10, MagicMock(), function_args=args, function_kwargs=kwargs)
+
+        assert event.function_args is not args
+        assert event.function_kwargs is not kwargs
+
+        args.append("2")
+        kwargs["y"] = 3
+        assert event.function_args == ["1"]
+        assert event.function_kwargs == {"x": 2}
+
     def test_rejects_non_callable(self):
         with pytest.raises(TypeError, match="function must be a callable"):
             Event(10, None, priority=Priority.DEFAULT)
@@ -1045,6 +1058,26 @@ class TestEventGeneratorInit:
         model, fn = setup
         gen = EventGenerator(model, fn, Schedule(), priority=Priority.HIGH)
         assert gen.priority == Priority.HIGH
+
+    def test_snapshots_args_and_kwargs(self, setup):
+        model, fn = setup
+        args = ["1"]
+        kwargs = {"x": 2}
+        gen = EventGenerator(
+            model,
+            fn,
+            Schedule(interval=1.0),
+            function_args=args,
+            function_kwargs=kwargs,
+        )
+
+        assert gen.function_args is not args
+        assert gen.function_kwargs is not kwargs
+
+        args.append("2")
+        kwargs["y"] = 3
+        assert gen.function_args == ["1"]
+        assert gen.function_kwargs == {"x": 2}
 
     def test_rejects_non_callable(self):
         model = Model()

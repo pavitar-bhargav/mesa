@@ -609,3 +609,34 @@ class TestEventArguments:
         model.schedule_recurring(counter.tick, Schedule(interval=1, count=1))
         model.run_until(2)
         assert calls == [((), {}), ((), {})]
+
+    def test_mutating_schedule_event_arguments_after_scheduling_has_no_effect(self):
+        model = Model()
+        server = Server(model)
+        args = ["A"]
+        kwargs = {"note": "x"}
+        model.schedule_event(
+            server.finish, at=1, function_args=args, function_kwargs=kwargs
+        )
+        args[0] = "B"
+        kwargs["note"] = "y"
+
+        model.run_until(2)
+        assert server.done == [(1.0, "A", "x")]
+
+    def test_mutating_schedule_recurring_arguments_after_scheduling_has_no_effect(self):
+        model = Model()
+        server = Server(model)
+        args = ["A"]
+        kwargs = {"note": "x"}
+        model.schedule_recurring(
+            server.finish,
+            Schedule(interval=1, count=2),
+            function_args=args,
+            function_kwargs=kwargs,
+        )
+        args[0] = "B"
+        kwargs["note"] = "y"
+
+        model.run_until(3)
+        assert server.done == [(1.0, "A", "x"), (2.0, "A", "x")]
